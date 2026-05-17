@@ -32,13 +32,10 @@ use std::path::PathBuf;
 use supports_color::Stream;
 
 mod mcp_cmd;
-mod task_documents;
 #[cfg(not(windows))]
 mod wsl_paths;
 
 use crate::mcp_cmd::McpCli;
-use crate::task_documents::DocumentsCli;
-use crate::task_documents::run_documents_cli;
 
 use codex_core::config::Config;
 use codex_core::config::ConfigOverrides;
@@ -130,9 +127,6 @@ enum Subcommand {
     /// Internal: relay stdio to a Unix domain socket.
     #[clap(hide = true, name = "stdio-to-uds")]
     StdioToUds(StdioToUdsCommand),
-
-    /// Manage task or event documents.
-    Documents(DocumentsCli),
 
     /// Inspect feature flags.
     Features(FeaturesCli),
@@ -674,9 +668,6 @@ async fn cli_main(codex_linux_sandbox_exe: Option<PathBuf>) -> anyhow::Result<()
             let socket_path = cmd.socket_path;
             tokio::task::spawn_blocking(move || codex_stdio_to_uds::run(socket_path.as_path()))
                 .await??;
-        }
-        Some(Subcommand::Documents(documents_cli)) => {
-            run_documents_cli(documents_cli)?;
         }
         Some(Subcommand::Features(FeaturesCli { sub })) => match sub {
             FeaturesSubcommand::List => {
