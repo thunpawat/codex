@@ -131,3 +131,41 @@ const codex = new Codex({
 
 The SDK still injects its required variables (such as `OPENAI_BASE_URL` and `CODEX_API_KEY`) on top of the environment you
 provide.
+
+## Work document management and n8n webhooks
+
+Use the SDK's document registry when your workflow needs to collect operational documents for an event or task before handing the result to an automation system such as n8n. The built-in categories cover the common event-management document groups:
+
+| Category          | Thai label                 |
+| ----------------- | -------------------------- |
+| `cash_receipt`    | บิลเงินสด                  |
+| `co_registration` | เอกสารการร่วมลงทะเบียน     |
+| `event_required`  | เอกสารที่ต้องใช้ระหว่างงาน |
+| `meeting_minutes` | เอกสารบันทึกการประชุม      |
+| `report`          | เอกสาร Report              |
+
+```typescript
+import {
+  N8nDocumentConnector,
+  WorkDocumentRegistry,
+  createN8nDocumentEvent,
+} from "@openai/codex-sdk";
+
+const registry = new WorkDocumentRegistry();
+const document = registry.create({
+  workId: "event-2026",
+  category: "cash_receipt",
+  title: "บิลเงินสดค่าอาหาร",
+  attachments: [{ id: "file-1", name: "receipt.pdf", path: "./receipt.pdf" }],
+});
+
+const connector = new N8nDocumentConnector({
+  webhookUrl: process.env.N8N_DOCUMENT_WEBHOOK_URL!,
+  headers: { authorization: `Bearer ${process.env.N8N_DOCUMENT_WEBHOOK_TOKEN}` },
+});
+
+await connector.send(createN8nDocumentEvent("document.created", document));
+console.log(registry.summarize("event-2026"));
+```
+
+The connector sends a JSON `POST` payload that includes the event type, the complete document record, and an `occurredAt` timestamp, so an n8n Webhook node can route document-created, document-updated, or document-deleted events to downstream steps.
