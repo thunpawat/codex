@@ -38,3 +38,25 @@ export type {
   WebSearchMode,
 } from "./threadOptions";
 export type { TurnOptions } from "./turnOptions";
+
+export {
+  DOCUMENT_CATEGORIES,
+  DOCUMENT_CATEGORY_LABELS,
+  DOCUMENT_STATUSES,
+  WorkDocumentRegistry,
+  N8nDocumentConnector,
+  createN8nDocumentEvent,
+} from "./documentManagement";
+export type {
+  DocumentCategory,
+  DocumentStatus,
+  WorkDocumentAttachment,
+  WorkDocument,
+  CreateWorkDocumentInput,
+  UpdateWorkDocumentInput,
+  ListWorkDocumentsFilter,
+  DocumentCategorySummary,
+  N8nDocumentEventType,
+  N8nDocumentEvent,
+  N8nWebhookOptions,
+} from "./documentManagement";
